@@ -8,5 +8,5 @@ const seat = async () => (await post('/api/enter', { key })).headers.get('set-co
 const move = async (c, m) => { const r = await post('/api/round', m, { Cookie: c }), d = await r.json(); assert.equal(r.status, 200, JSON.stringify(d)); return d }
 const saved = async c => (await (await fetch(base + '/api/score', { headers: { Cookie: c } })).json()).learned.rounds
 const play = async start => { const c = await seat(), before = await saved(c); let v = await move(c, { do: 'start', ...start }); v = await move(c, { do: 'answer', seq: v.seq, pick: 0 }); v = await move(c, { do: 'quit', seq: v.seq }); v = await move(c, { do: 'tell', seq: v.seq, own: 'a teapot' }); assert(v.told); return await saved(c) - before }
-assert.equal(await play({ terms: 2 }), 1); assert.equal(await play({}), 0); assert.equal(await play({ terms: 2, machine: true }), 0)
+assert.equal(await play({ terms: 3 }), 1); assert.equal(await play({ terms: 2 }), 0); assert.equal(await play({ terms: 3, machine: true }), 0)
 console.log('saved once; not saved without the notice; machine rounds not counted')

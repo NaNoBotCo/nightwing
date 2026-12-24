@@ -62,7 +62,9 @@ npx wrangler dev
 
 Open `http://localhost:8787/#k=` followed by your key. `npx wrangler deploy` puts it online; set the key there with `npx wrangler secret put OWNER_KEY`. `DAY_USD` in `wrangler.jsonc` is the daily limit for model calls.
 
-The start page tells players that rounds are saved for 90 days and may be published. The page sends the number of that text with the first tap, and the saving code skips a round that comes without it.
+The start page tells players that rounds are saved for 90 days, and that a round with a common secret is published on Hugging Face for good. The page sends the number of that text with the first tap, and the saving code skips a round that comes without it.
+
+To publish rounds by players, set `HF_REPO` in `wrangler.jsonc` to your dataset and put a token that may write to it in the secret `HF_TOKEN`. About once a day `src/publish.mjs` adds a file to `data/people`. It takes a round only when a model and then Wikipedia both know the secret, the answers are not about the player's own life, and the round began under the present start page. The dataset's README needs a `configs:` list in its header. Without the token nothing goes out; change the start page to match.
 
 `node tools/pull.mjs` downloads your saved rounds, leaves out what has to stay private, and lists the secrets for you to read.
 

@@ -76,7 +76,7 @@ test('a round begun under another start-page text is not saved, and the page sen
   let n = 0, s; const store = { get: async () => s, put: async x => { s = x }, clear: async () => { s = undefined } }
   for (const start of [{ do: 'start' }, { do: 'start', terms: 1 }]) { const r = new Round({ store, ask: model(), keep: async () => { n++ } }), v = await r.act(start); await r.act({ do: 'answer', seq: v.seq, pick: 0 }); const w = await r.act({ do: 'quit', seq: r.st.seq }); await r.act({ do: 'tell', seq: w.seq, own: 'a fox' }); await r.forget() }
   assert.equal(n, 0)
-  const page = readFileSync(new URL('../public/play.mjs', import.meta.url), 'utf8'); assert(page.includes(`do: 'start', terms: ${TERMS} }`)); assert(/saved for 90 days/.test(page) && /may be published/.test(page))
+  const page = readFileSync(new URL('../public/play.mjs', import.meta.url), 'utf8'); assert(page.includes(`do: 'start', terms: ${TERMS} }`)); assert(/saved for 90 days/.test(page) && /published on Hugging Face for good/.test(page))
 })
 test('a published round has no time, no typed words, nothing asked after them, and no private secret', () => {
   const log = [...start, { q: 'Where is it?', options: ['a', 'b'], a: 'in aunt Ester\'s mouth', own: true }, T('Does Ester know?', 'Yes'), { guess: 'Bad breath', hit: true }]
