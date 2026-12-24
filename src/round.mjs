@@ -9,9 +9,9 @@ const clean = s => String(s ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').repla
 const cap = x => x ? x[0].toUpperCase() + x.slice(1) : ''
 const fresh = () => ({ id: crypto.randomUUID(), seq: 1, log: [], trail: [], now: null, want: 'ask', over: null })
 
-// The start-page text a round began under. 2 says rounds are saved and may be published; the page sends the number with the
-// first tap. A round begun without it is not saved.
-export const TERMS = 2
+// The start-page text a round began under. 2 said rounds are saved and may be published, 3 says
+// they are published by themselves when the secret is a common thing. The page sends the number with the first tap. A round begun without it is not saved.
+export const TERMS = 3
 
 export class Round {
   // store: {get(), put(state), clear()}   think: decide's ask()   spend: throws Refused when the day is used up

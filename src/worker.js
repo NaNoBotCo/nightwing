@@ -4,6 +4,7 @@ import { Round, Refused } from './round.mjs'
 import { asker, viaBinding, viaHttp } from './provider.mjs'
 import { looker } from './lookup.mjs'
 import { lessons, common, branches, trial } from './lessons.mjs'
+import { publish, SHARED } from './publish.mjs'
 
 const IDLE = 3 * 3600e3 // a round left alone this long is closed, saved and cleared from the table
 const KEEP = 90 * 86400e3 // saved rounds go after this
@@ -150,7 +151,8 @@ export class Memory extends DurableObject {
     this.sql = ctx.storage.sql
     this.sql.exec(`CREATE TABLE IF NOT EXISTS rounds (id TEXT PRIMARY KEY, at INTEGER, build TEXT, source TEXT, terms INTEGER, how TEXT, turns INTEGER, secret TEXT, told INTEGER, personal INTEGER, log TEXT);
       CREATE TABLE IF NOT EXISTS learned (path TEXT PRIMARY KEY, at INTEGER, q TEXT, options TEXT, score_before REAL, score_after REAL);
-      CREATE TABLE IF NOT EXISTS tried (path TEXT PRIMARY KEY, at INTEGER, rounds INTEGER, result TEXT);`)
+      CREATE TABLE IF NOT EXISTS tried (path TEXT PRIMARY KEY, at INTEGER, rounds INTEGER, result TEXT);
+      ${SHARED}`)
     this.purse = env.PURSE.get(env.PURSE.idFromName(env.TALLY || 'all'), { locationHint: 'apac' })
     this.ask = caller(ctx, env, this.purse, 'review')
   }
@@ -170,9 +172,15 @@ export class Memory extends DurableObject {
   lore() { return this.made ??= lessons(this.all(), this.learned()) }
   counts() { const l = this.lore(); return { rounds: this.sql.exec("SELECT COUNT(*) n FROM rounds WHERE source = 'person'").one().n, secrets: l.known.length, added: Object.keys(l.next).length, dropped: l.dropped.length + l.duds.length } }
 
+  // Off until HF_REPO and the secret HF_TOKEN are there. A failed upload waits a day and sends the same file again.
+  async share() {
+    try { const r = await publish({ sql: this.sql, repo: this.env.HF_REPO, token: this.env.HF_TOKEN, base: this.env.HF_BASE }); if (r.sent) console.log(JSON.stringify({ at: 'publish', sent: r.sent })) }
+    catch (e) { console.error(JSON.stringify({ at: 'publish', error: e?.name, message: String(e?.message).slice(0, 80) })) }
+  }
+
   // Once a day while rounds come in: old rounds go, questions that keep missing go, and one branch gets a trial of a new question.
   async alarm() {
-    this.sql.exec('DELETE FROM rounds WHERE at <= ?', Date.now() - KEEP); this.made = null
+    this.sql.exec('DELETE FROM rounds WHERE at <= ?', Date.now() - KEEP); this.sql.exec('DELETE FROM shared WHERE at <= ?', Date.now() - KEEP); this.made = null
     for (const q of this.lore().dropped) this.sql.exec('DELETE FROM learned WHERE q = ?', q)
     this.made = null
     const left = this.sql.exec('SELECT COUNT(*) n FROM rounds').one().n
@@ -180,6 +188,7 @@ export class Memory extends DurableObject {
     try {
       const half = +(this.env.DAY_USD || 1) / 2, open = async () => await this.purse.spent() < half // players come first
       for (const r of this.sql.exec("SELECT id, secret FROM rounds WHERE personal = 1 AND source = 'person' AND secret != '' ORDER BY at DESC LIMIT 10").toArray()) if (await open()) await this.sort(r.id, r.secret)
+      await this.share()
       const rounds = this.all(), tried = new Map(this.sql.exec('SELECT * FROM tried').toArray().map(t => [t.path, t.rounds]))
       const b = branches(rounds, this.learned()).find(b => b.rounds.length >= (tried.get(b.path) || 0) + 2) // two more secrets than at the last try
       if (!b || !await open()) return

@@ -19,8 +19,9 @@
     { "name": "RL_MOVE", "namespace_id": "2502", "simple": { "limit": 60, "period": 60 } }
   ],
   // A new TALLY name starts the score again.
-  "vars": { "DAY_USD": "1.00", "TALLY": "players-1" },
+  "vars": { "DAY_USD": "1.00", "TALLY": "players-1", "HF_REPO": "" },
   "observability": { "enabled": true }
   // Secret: OWNER_KEY (wrangler secret put OWNER_KEY). It is the end of the private link.
+  // Secret: HF_TOKEN, a Hugging Face token that may write to HF_REPO. Without it nothing is published.
   // Another provider: set MODEL_URL (a full Chat Completions address), MODEL, and the secret MODEL_KEY.
 }

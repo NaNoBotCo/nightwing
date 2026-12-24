@@ -6,7 +6,7 @@
   "type": "module",
   "engines": { "node": ">=24" },
   "scripts": {
-    "test": "node --test test/game.test.mjs test/lessons.test.mjs",
+    "test": "node --test test/game.test.mjs test/lessons.test.mjs test/publish.test.mjs",
     "validate": "node tools/validate.mjs data/machine/rounds.jsonl",
     "lessons": "node tools/lessons.mjs data/machine/rounds.jsonl --out lessons.json",
     "check": "node tools/check.mjs data/machine/rounds.jsonl"

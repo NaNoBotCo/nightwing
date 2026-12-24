@@ -43,9 +43,10 @@ Each turn:
 
 ## What stays out of published rounds from people
 
-- rounds with no known secret, or with a secret that a check took for private or could not place
-- rounds begun before the start page said that rounds may be published
+- rounds with no known secret, or with a secret that a model took for private or could not place
+- in the daily upload: secrets that are not the name of a Wikipedia article, and rounds whose answers are about the player's own life
+- rounds begun before the start page said that rounds are published
 - the first typed answer and everything after it
 - the day and time
 
-A model does the check for private secrets and can be wrong, so `tools/pull.mjs` lists every secret for the owner to read before anything is published.
+The daily upload (`src/publish.mjs`) runs by itself and its checks can be wrong. `tools/pull.mjs` is the way by hand: it lists every secret for the owner to read first.

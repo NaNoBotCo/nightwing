@@ -37,7 +37,7 @@ function dialog(html) { $('info').innerHTML = html; if (!$('modal').open) $('mod
 
 function home() {
   token++; busy = false; at = { phase: 'none', turns: 0 }
-  view('<h1>Think of a secret.</h1><p>An object, a strange memory, a thought with no name. Leave it unsaid.</p>' + button('Wake the moth', 'start', 'primary') + '<p class="note">Your answers go to an AI on Cloudflare, which may check Wikipedia. Rounds are saved for 90 days, typed words too, so the moth can learn. A common secret may be guessed for someone else, and its round may be published without typed answers.</p>', '')
+  view('<h1>Think of a secret.</h1><p>An object, a strange memory, a thought with no name. Leave it unsaid.</p>' + button('Wake the moth', 'start', 'primary') + '<p class="note">Your answers go to an AI on Cloudflare, which may check Wikipedia. Rounds are saved for 90 days, typed words too, so the moth can learn. If the secret is a common thing, it may be guessed for someone else, and the round is published on Hugging Face for good, without typed answers.</p>', '')
 }
 function shut(say) {
   view(`<h1>The moth is asleep.</h1><p>${esc(say || 'Open Nightwing from its private link.')}</p>` + button('Play in a chat', 'chat'), '')
@@ -128,7 +128,7 @@ document.addEventListener('click', async e => {
   if (a === 'stop') { token++; busy = false; return view('<h1>Paused.</h1>' + button('Resume', 'again', 'primary') + button('Start over', 'home')) }
   if (busy) return
   if (a === 'again') return move(last || { do: 'look' })
-  if (a === 'start') return move({ do: 'start', terms: 2 }) // the text on the start page, see TERMS in src/round.mjs
+  if (a === 'start') return move({ do: 'start', terms: 3 }) // the text on the start page, see TERMS in src/round.mjs
   if (a === 'chat') {
     $('modal').close()
     const { ritual } = await import('./original/ritual.mjs')
