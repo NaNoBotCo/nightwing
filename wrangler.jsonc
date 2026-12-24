@@ -1,0 +1,26 @@
+{
+  "name": "nightwing",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  "ai": { "binding": "AI" },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROUND", "class_name": "RoundRoom" },
+      { "name": "PURSE", "class_name": "Purse" },
+      { "name": "MEMORY", "class_name": "Memory" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoundRoom", "Purse"] }, { "tag": "v2", "new_sqlite_classes": ["Memory"] }],
+  "ratelimits": [
+    { "name": "RL_ENTER", "namespace_id": "2501", "simple": { "limit": 10, "period": 60 } },
+    { "name": "RL_MOVE", "namespace_id": "2502", "simple": { "limit": 60, "period": 60 } }
+  ],
+  // A new TALLY name starts the score again.
+  "vars": { "DAY_USD": "1.00", "TALLY": "players-1" },
+  "observability": { "enabled": true }
+  // Secret: OWNER_KEY (wrangler secret put OWNER_KEY). It is the end of the private link.
+  // Another provider: set MODEL_URL (a full Chat Completions address), MODEL, and the secret MODEL_KEY.
+}

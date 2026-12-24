@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nightwing · The mind reader</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 27%,#203448 0,#101728 40%,#070c18 80%);color:#fff3d6;min-height:100svh;font:17px system-ui;text-align:center}main{max-width:540px;margin:auto;padding:15px 19px 36px;position:relative}
+header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:9px}header{letter-spacing:.24em;font:14px system-ui;letter-spacing:.22em;text-transform:uppercase;color:#efcc91}
+button,input{font:inherit;border:1px solid #70808a;border-radius:16px;min-height:51px;padding:12px;color:inherit;background:#192637;cursor:pointer;overflow-wrap:anywhere}button:hover,button:focus-visible{border-color:#f9d594;background:#233f49}button:active{transform:scale(.96)}button.primary{background:#f3cd92;color:#15172a;font-weight:650;width:100%;border:0}.text{background:transparent;border-color:transparent;font-size:15px;color:#bed6dc;padding:6px;min-height:43px}button:disabled{opacity:.4}h1{font:normal clamp(32px,5.3vh,49px)/1.09 Georgia;margin:10px auto 18px;letter-spacing:-.025em;text-wrap:balance}p{margin:12px auto 18px;line-height:1.5;max-width:395px;color:#c1d2dc}small{color:#f0cb95;font-size:14px;letter-spacing:.12em;text-transform:uppercase}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.choices button{min-height:64px;background:linear-gradient(140deg,#203e49,#17243a);border-color:#47717a}.choices button:last-child:nth-child(odd){grid-column:1/-1}.choices button:hover{border-color:#ffe5ac}input{width:100%;min-width:0;text-align:left}form{margin-top:12px}svg{width:100%;height:min(37svh,330px);overflow:visible;display:block;margin:1vh auto;transition:height .6s}body.play svg{height:min(26svh,220px)}#left,#right{transform-origin:200px 125px;animation:breathe 5s ease-in-out infinite}#right{animation-name:other}@keyframes breathe{50%{transform:scaleX(.86) rotate(4deg)}}@keyframes other{50%{transform:scaleX(.86) rotate(-4deg)}}body.thinking #left,body.thinking #right{animation-duration:1s}#iris{transition:transform .55s}section{animation:appear .5s}@keyframes appear{from{opacity:.15;transform:translateY(8px)}}details{text-align:left;padding:16px;color:#c1d2dc}li{margin:10px auto}article{margin-top:22px}a{color:#a7e7dc}.note{font-size:14px}dialog{background:#101c2c;color:#fff1d5;border:1px solid #75828d;border-radius:22px;width:min(410px,90vw)}dialog::backdrop{background:#040914dd}#stars{position:fixed;inset:0;pointer-events:none;overflow:hidden}i{position:absolute;width:2px;height:2px;border-radius:50%;background:#c9efe8;box-shadow:0 0 6px #a9eedc} @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<div id="stars"></div>
+<main><header><button class="text" id="reset">Reset</button>Nightwing<button class="text" id="help">Rules</button></header>
+<svg viewBox="0 0 400 260" aria-hidden="true">
+<defs>
+<radialGradient id="wing" cx=".22" cy=".74" r=".85"><stop stop-color="#19364a"/><stop offset=".53" stop-color="#307c7b"/><stop offset=".91" stop-color="#83cfbb"/><stop offset="1" stop-color="#e6d29b"/></radialGradient>
+<linearGradient id="silk" x2=".7" y2="1"><stop stop-color="#9fdacc"/><stop offset="1" stop-color="#283962"/></linearGradient>
+<g id="half" stroke="#edce94" stroke-width="1.2" stroke-linejoin="round">
+<path fill="url(#silk)" d="M198 128Q75 100 69 160Q71 196 127 192Q135 230 89 244Q161 239 165 183Q186 177 198 128Z"/>
+<path fill="#162540" d="M195 133Q107 128 88 164Q132 151 151 177Q177 174 195 133Z"/>
+<path fill="url(#wing)" d="M198 132C175 66 78 30 14 37Q38 57 33 83Q46 86 42 105Q61 107 63 125Q96 150 146 141Q166 160 198 132Z"/>
+<path fill="none" stroke="#193747" stroke-opacity=".72" d="M16 38Q118 64 197 131Q75 99 33 83M43 105Q110 105 195 131L63 125M147 141L195 131M99 57L89 95L74 125M144 83L135 111L122 137"/>
+<path d="M62 86Q98 60 131 105Q91 121 62 86Z" fill="#122738"/><circle cx="96" cy="92" r="14" fill="#d7a468"/><circle cx="96" cy="92" r="9" fill="#102136"/><circle cx="99" cy="88" r="3" fill="white"/>
+<path fill="none" d="M196 110Q185 65 149 43Q160 57 176 62M188 88L164 73M179 70L168 55M190 94L178 87M118 163Q165 191 112 235"/>
+<path fill="#f6d697" d="M133 153l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/>
+</g></defs>
+<circle cx="200" cy="126" r="100" fill="none" stroke="#dcb783" stroke-opacity=".26"/><g id="turns"></g>
+<g id="left"><use href="#half"/></g><g id="right"><use href="#half" transform="translate(400 0) scale(-1 1)"/></g>
+<path d="M200 180Q186 154 190 111Q200 92 210 111Q214 154 200 180" fill="#d5b076" stroke="#f5dfa5"/>
+<path fill="#152138" stroke="#f5dfa5" stroke-width="2" d="M171 126Q200 91 229 126Q200 161 171 126Z"/><g id="iris"><circle cx="200" cy="126" r="13" fill="#9fe3ce"/><ellipse cx="200" cy="126" rx="5" ry="11" fill="#102039"/><circle cx="204" cy="121" r="3" fill="white"/></g>
+</svg><div id="stage"><h1>Think of a secret.</h1></div></main>
+<dialog id="modal"><div id="info"></div><button class="primary" onclick="this.parentNode.close()">Close</button></dialog>
+<script type="module" src="./play.mjs"></script></html>
