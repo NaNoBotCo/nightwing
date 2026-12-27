@@ -20,8 +20,10 @@
   ],
   // A new TALLY name starts the score again.
   "vars": { "DAY_USD": "1.00", "TALLY": "players-1", "HF_REPO": "" },
+  "triggers": { "crons": ["17 * * * *"] },
   "observability": { "enabled": true }
   // Secret: OWNER_KEY (wrangler secret put OWNER_KEY). It is the end of the private link.
   // Secret: HF_TOKEN, a Hugging Face token that may write to HF_REPO. Without it nothing is published.
   // Another provider: set MODEL_URL (a full Chat Completions address), MODEL, and the secret MODEL_KEY.
 }
+

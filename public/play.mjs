@@ -107,11 +107,18 @@ function more() {
   const on = at.phase === 'ask' || at.phase === 'guess'
   dialog('<div class="menu">' + (at.phase === 'ask' && !busy ? button('Say it in words', 'own') + (at.turns >= 3 ? button('Guess now', 'guess') : '') : '') + button('Rules', 'rules') + (on ? (busy ? '' : button('Quit', 'quit')) : button('Score', 'score') + button('Play in a chat', 'chat') + '<a href="./original/">The first build</a>') + '</div>')
 }
+function learningStatus(l) {
+  if (!l) return '<p class="note">Learning status unavailable.</p>'
+  const when = n => Number.isFinite(n) && n > 0 ? new Date(n).toLocaleString() : '—'
+  const labels = { not_yet_run: 'Not reviewed yet', running: 'In review', accepted: 'New question accepted', rejected: 'Trial rejected (no improvement)', no_data: 'No saved rounds', no_eligible_branch: 'No branch has enough new evidence', budget_deferred: 'Deferred to protect game budget', trial_deferred: 'Trial incomplete; will retry', failed: 'Review failed; will retry' }
+  const r = l.review || {}, overdue = Number.isFinite(l.nextReviewAt) && l.nextReviewAt < Date.now() - 3600000, status = overdue ? 'Review overdue' : labels[r.status] || 'Unknown'
+  return `<h2>Learning</h2><table><tr><td>Saved rounds</td><td>${Number(l.rounds) || 0}</td></tr><tr><td>Last game saved</td><td>${when(l.lastSavedAt)}</td></tr><tr><td>Known secrets</td><td>${Number(l.secrets) || 0}</td></tr><tr><td>Questions added / avoided</td><td>${Number(l.added) || 0} / ${Number(l.dropped) || 0}</td></tr><tr><td>Pending checks</td><td>${Number(l.pending) || 0}</td></tr><tr><td>Review</td><td>${status}</td></tr><tr><td>Last completed</td><td>${when(r.finishedAt)}</td></tr><tr><td>Next review</td><td>${when(l.nextReviewAt)}</td></tr><tr><td>Accepted / rejected trials</td><td>${Number(r.accepted) || 0} / ${Number(r.rejected) || 0}</td></tr></table>`
+}
 async function score() {
   dialog('<h2>Score</h2><p>Counting…</p>')
   try {
     const s = await call('/api/score'), done = s.solved + s.quit, pct = n => done ? Math.round(100 * n / done) + '%' : '–'
-    dialog(`<h2>Score</h2><table><tr><td>Rounds finished</td><td>${done}</td></tr><tr><td>Solved by turn 11</td><td>${pct(s.by11)}</td></tr><tr><td>Solved by turn 24</td><td>${pct(s.by24)}</td></tr><tr><td>Solved</td><td>${pct(s.solved)}</td></tr></table><p class="note">Targets: 60% by 11, 96% by 24.</p>` + (s.learned ? `<p class="note">Saved rounds: ${s.learned.rounds}. Secrets known: ${s.learned.secrets}. Questions added: ${s.learned.added}, dropped: ${s.learned.dropped}.</p>` : ''))
+    dialog(`<h2>Score</h2><table><tr><td>Rounds finished</td><td>${done}</td></tr><tr><td>Solved by turn 11</td><td>${pct(s.by11)}</td></tr><tr><td>Solved by turn 24</td><td>${pct(s.by24)}</td></tr><tr><td>Solved</td><td>${pct(s.solved)}</td></tr></table><p class="note">Targets: 60% by 11, 96% by 24.</p>` + learningStatus(s.learned))
   } catch (e) { dialog(`<p>${esc(e.message)}</p>`) }
 }
 
@@ -164,3 +171,4 @@ async function wake() {
 }
 addEventListener('hashchange', wake)
 wake()
+

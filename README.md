@@ -40,7 +40,11 @@ Many of these rounds come from earlier versions that asked different questions, 
 2. `src/lessons.mjs` turns saved rounds into lessons: secrets seen before, questions that miss, popular guesses that are never right.
 3. Where the set questions run out and at least four secrets are known, a model drafts a new question. The saved rounds are replayed with and without it. It goes in when the secret ranks higher with it.
 
-In the hosted game steps 2 and 3 run by themselves, at most one new question a day. By hand:
+In the hosted game steps 2 and 3 run by themselves, at most one new question a day under the default review interval. The first saved round schedules a review; an hourly cron watchdog recovers a missing or stale review alarm. The watchdog itself makes no model calls. The **Score → Learning** panel shows active saved rounds, pending checks, the latest review outcome and next scheduled review, plus accepted and rejected trials. Learning is bounded by the game budget and only eligible, tap-only evidence enters shared lessons; free-text answers and their downstream turns are excluded. A review that finds no new evidence or fails its replay is not counted as an improvement.
+
+The public machine corpus is audited daily and on changes by GitHub Actions, without model calls or private round exports. Its held-out recall diagnostic is not proof of a live accuracy gain. See [CLAUDE.md](CLAUDE.md) for the permanent ABL checklist.
+
+By hand:
 
 ```sh
 node tools/lessons.mjs data/machine/rounds.jsonl --out lessons.json
@@ -82,3 +86,4 @@ Another 13 unseen secrets, third version: 4 by turn 11, 6 by turn 24. Popular pi
 ## Licence
 
 Code: MIT, see [LICENSE](LICENSE). Rounds and lessons (`data/`, `lessons.json`): CC BY 4.0, see [data/LICENSE](data/LICENSE). Credit: NaNoBotCo
+

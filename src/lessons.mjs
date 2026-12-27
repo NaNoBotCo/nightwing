@@ -7,17 +7,21 @@ const loose = a => a === 'Not sure' || a === 'Several of these' || a === 'Both'
 // Someone's own life stays out of other people's games until a check says the secret is a common thing.
 export const usable = r => !!r.secret && r.personal === 0
 
+// A typed answer can be personal even if the final secret is common. The rest of that
+// exchange may echo it. Only learn from the tap-only prefix, just as the public export does.
+export const tapPrefix = log => { const i = log.findIndex(t => t.own); return i < 0 ? log : log.slice(0, i) }
+
 const DUD = { asked: 3, share: .6 }, DROP = { asked: 5, share: .6 }, TIRED = 4
 
 export function lessons(rounds, learned = []) {
   const known = [], seen = new Map(), picks = new Map()
   for (const r of rounds) {
     if (usable(r)) {
-      const run = r.log.filter(t => t.q).slice(0, 14).map(t => [t.q, t.a]), old = known.find(k => alike(k.name, r.secret))
+      const run = tapPrefix(r.log).filter(t => t.q).slice(0, 14).map(t => [t.q, t.a]), old = known.find(k => alike(k.name, r.secret))
       if (old) { old.times++; if (old.runs.length < 3) old.runs.push(run) } else known.push({ name: r.secret, times: 1, runs: [run] })
     }
-    for (const t of r.log) {
-      if (t.q) { const s = seen.get(key(t.q)) || { q: t.q, asked: 0, missed: 0 }; s.asked++; if (missedIt(t)) s.missed++; seen.set(key(t.q), s) }
+    for (const t of tapPrefix(r.log)) {
+      if (t.q && (usable(r) || fixed(t.q) || t.q === OPENER.q || learned.some(l => l.q === t.q))) { const s = seen.get(key(t.q)) || { q: t.q, asked: 0, missed: 0 }; s.asked++; if (missedIt(t)) s.missed++; seen.set(key(t.q), s) }
       if (t.guess && popular(t.guess)) { const s = picks.get(key(t.guess)) || { name: t.guess, right: 0, wrong: 0 }; t.hit ? s.right++ : s.wrong++; picks.set(key(t.guess), s) }
     }
   }
@@ -63,7 +67,8 @@ const MANY = 4 // rounds with a usable secret before a branch is worth a new que
 // Branches where the fixed questions ran out, with enough finished rounds to test a new one.
 export function branches(rounds, learned = []) {
   const by = new Map(), lore = { next: Object.fromEntries(learned.map(l => [l.path, l])) }
-  for (const r of rounds.filter(usable)) {
+  for (const raw of rounds.filter(usable)) {
+    const r = { ...raw, log: tapPrefix(raw.log) };
     const n = walked(r.log, lore); if (n < 2 || !r.log[n]?.q) continue
     const p = path(r.log.slice(0, n)), b = by.get(p) || { path: p, n, rounds: [] }
     if (!b.rounds.some(x => alike(x.secret, r.secret))) b.rounds.push(r)
@@ -99,3 +104,4 @@ export async function trial(ask, branch, { margin = .1, open = async () => true 
   }
   return best
 }
+

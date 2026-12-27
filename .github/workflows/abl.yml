@@ -1,0 +1,24 @@
+name: Nightwing ABL audit
+on:
+  pull_request:
+  push:
+  schedule:
+    - cron: '41 1 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm test
+      - run: npm run validate
+      - run: npm run lessons
+      - name: Reject stale machine-learning snapshot
+        run: git diff --exit-code -- lessons.json
+      - name: Held-out recall diagnostic
+        run: npm run check
